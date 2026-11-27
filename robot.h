@@ -1,3 +1,4 @@
+#pragma once
 #ifndef ROBOT_H
 #define ROBOT_H
 #include "common.h"
@@ -13,12 +14,12 @@ protected:
 public:
     Robot* next;           // linked list link
     Robot(const string& id, const string& loc,
-          double battery, double cap);
+        double battery, double cap);
     virtual ~Robot() {}
     NO_COPY(Robot)
 
-    // ---- pure virtual: each subclass answers differently ----
-    virtual RobotType getType() const = 0;
+        // ---- pure virtual: each subclass answers differently ----
+        virtual RobotType getType() const = 0;
     // 0.20 / 0.25 / 0.35 (use the RATE_ constants)
     virtual double batteryRate() const = 0;
     // Is maxCapacity inside this type's allowed range?
@@ -30,7 +31,7 @@ public:
     //  Carrier: always true
     //  Heavy  : totalWeight > 15 OR heaviestUnit > 10
     virtual bool isEligible(double totalWeight,
-                            double heaviestUnit) const = 0;
+        double heaviestUnit) const = 0;
 
     // ---- common behaviour ----
     // heaviest single unit must fit in the capacity
@@ -58,34 +59,34 @@ public:
 class Picker : public Robot {
 public:
     Picker(const string& id, const string& loc,
-           double battery, double cap);
+        double battery, double cap);
     RobotType getType() const override;
     double batteryRate() const override;
     bool isCapacityValid() const override;
     bool isEligible(double totalWeight,
-                    double heaviestUnit) const override;
+        double heaviestUnit) const override;
 };
 
 class Carrier : public Robot {
 public:
     Carrier(const string& id, const string& loc,
-            double battery, double cap);
+        double battery, double cap);
     RobotType getType() const override;
     double batteryRate() const override;
     bool isCapacityValid() const override;
     bool isEligible(double totalWeight,
-                    double heaviestUnit) const override;
+        double heaviestUnit) const override;
 };
 
 class HeavyDuty : public Robot {
 public:
     HeavyDuty(const string& id, const string& loc,
-              double battery, double cap);
+        double battery, double cap);
     RobotType getType() const override;
     double batteryRate() const override;
     bool isCapacityValid() const override;
     bool isEligible(double totalWeight,
-                    double heaviestUnit) const override;
+        double heaviestUnit) const override;
 };
 
 #endif
