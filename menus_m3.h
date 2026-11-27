@@ -12,7 +12,7 @@
 //  - call setMaintenance and, on success, call
 //    undo.recordRobotMaintenance(id, oldStatus).
 void runRobotMenu(RobotList& r, Graph& g, UndoManager& undo,
-                  ChargerManager& cm);
+    ChargerManager& cm);
 // Planning + execution menu:
 //  1 find next order -> show plan -> confirm? -> (reserve+assign)
 //    -> run execute menu or "assign but not execute now"
@@ -22,7 +22,7 @@ void runRobotMenu(RobotList& r, Graph& g, UndoManager& undo,
 //  3 execute an already assigned plan (choose from 'plans')
 //  4 list assigned plans
 void runPlanningMenu(PlanBuilder& pb, Executor& ex,
-                     OrderSystem& os, RobotList& rl,
-                     PlanRegistry& plans);
+    OrderSystem& os, RobotList& rl,
+    PlanRegistry& plans);
 
 #endif
