@@ -23,7 +23,7 @@ private:
     //  5 robot is still at the trip start location
     // Writes the reason to 'reason'.
     bool validateTrip(const PickingPlan* p, const Trip* t,
-                      const Robot* r, string& reason);
+        const Robot* r, string& reason);
     // Apply ONE validated trip:
     //  for each stop (skip collected ones): tree.collectStock,
     //  stop->collected=true; robot battery -= trip battery;
@@ -39,10 +39,10 @@ private:
     void finishTripStatus(PickingPlan*& p, Order* o);
 public:
     Executor(Graph& g, ProductTree& t, RackRegistry& r,
-             OrderSystem& os, RobotList& rl, PlanRegistry& pr);
+        OrderSystem& os, RobotList& rl, PlanRegistry& pr);
     NO_COPY(Executor)
-    // Op 1: show robot and plan.
-    void displayPlan(const PickingPlan* p) const;
+        // Op 1: show robot and plan.
+        void displayPlan(const PickingPlan* p) const;
     // Menu 1: execute the next undone trip (validate -> apply).
     // p becomes nullptr when the last trip finished.
     bool executeTrip(PickingPlan*& p);
