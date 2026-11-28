@@ -10,7 +10,7 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
-using std::cout;
+using namespace std;
 
 // ---------------------------------------------------------------
 // Small private helper
