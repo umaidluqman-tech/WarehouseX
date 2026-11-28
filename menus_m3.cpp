@@ -7,7 +7,7 @@
 #include "menus_m3.h"
 #include "utils.h"
 #include <iostream>
-using std::cout;
+using namespace std;
 
 // ---------------------------------------------------------------
 // Small private helpers
