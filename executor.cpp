@@ -13,7 +13,7 @@
 #include <iomanip>
 #include <cmath>
 #include <limits>
-using std::cout;
+using namespace std;
 
 // ---------------------------------------------------------------
 // Small private helpers (static = only visible inside this file)
