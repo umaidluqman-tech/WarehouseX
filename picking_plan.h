@@ -10,7 +10,7 @@ struct Stop {
     string productId;
     int qty;
     bool collected;     // set true after collection:
-                        // prevents double deduction
+    // prevents double deduction
     Stop* next;
 };
 
@@ -26,10 +26,10 @@ struct Trip {
     int tripNo;
     string startLoc;        // where the robot starts this trip
     Stop* stops;            // pickups in visiting order; stops at
-                            // the SAME rack are consecutive
+    // the SAME rack are consecutive
     Leg* legs;              // start->rack1, rack1->rack2 ...
-                            // lastRack->packing (ONE leg per
-                            // distinct rack visit)
+    // lastRack->packing (ONE leg per
+    // distinct rack visit)
     string packingId;       // destination, e.g. L12
     int totalDistance;
     double totalWeight;     // kg
@@ -46,7 +46,7 @@ public:
     string orderId;
     string robotId;
     bool partial;           // true = built for the "reserve only
-                            // what is available" option
+    // what is available" option
     Trip* trips;            // linked list
     int tripCount;
     int totalDistance;
@@ -55,13 +55,13 @@ public:
     PickingPlan();
     ~PickingPlan();         // free trips
     NO_COPY(PickingPlan)
-    void addTrip(Trip* t);  // append at END, tripCount++
+        void addTrip(Trip* t);  // append at END, tripCount++
     Trip* nextUndoneTrip() const;
     bool allTripsDone() const;
     void recomputeTotals(); // sum of the trips
     void display() const;   // shaped like the PDF example; a
-                            // rack with several products prints
-                            // ONE "Visit Rack" and several "Collect"
+    // rack with several products prints
+    // ONE "Visit Rack" and several "Collect"
 };
 
 #endif
