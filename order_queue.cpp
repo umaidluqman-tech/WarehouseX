@@ -5,7 +5,7 @@
 // the main list of OrderSystem, so this file never deletes an Order.
 #include "order_queue.h"
 #include <iostream>
-using std::cout;
+using namespace std;
 
 OrderQueue::OrderQueue() : front(nullptr), rear(nullptr), count(0) {}
 
