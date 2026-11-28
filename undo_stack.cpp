@@ -1,37 +1,41 @@
 // undo_stack.cpp - Module 8 (Member 1)
-// Linked-list UndoStack and UndoManager for quantity updates,
+// Linked-list UndoStack (LIFO) and UndoManager for quantity updates,
 // pathway blocks, and robot maintenance state changes.
 #include "undo_stack.h"
 #include "utils.h"
 #include <iostream>
-using std::cout;
+using namespace std;
 
 // ===============================================================
-// UndoStack - singly linked stack (push / pop at top)
+// UndoStack - singly linked LIFO stack (push / pop at top)
 // ===============================================================
 
 UndoStack::UndoStack() : top(nullptr), size(0) {}
 
+// Destructor pops and deletes every remaining record to prevent memory leaks.
 UndoStack::~UndoStack() {
     while (pop()) {}    // delete every remaining record
 }
 
+// Push a new operation record onto the top of the stack (O(1) time).
 void UndoStack::push(OpRecord* rec) {
     if (rec == nullptr) return;
-    rec->next = top;
-    top = rec;
+    rec->next = top;    // point new record to current top
+    top = rec;          // update top pointer
     size++;
 }
 
+// Return the top record without removing it (O(1) time).
 OpRecord* UndoStack::peek() const {
     return top;
 }
 
+// Remove and delete the top record from the stack (O(1) time). False if empty.
 bool UndoStack::pop() {
     if (top == nullptr) return false;
-    OpRecord* old = top;
-    top = top->next;
-    delete old;
+    OpRecord* old = top;    // save top node so we can delete it
+    top = top->next;        // move top down to the next record
+    delete old;             // free memory
     size--;
     return true;
 }
@@ -48,6 +52,7 @@ int UndoStack::getSize() const {
 // UndoManager - recording, inspecting, undoing and discarding
 // ===============================================================
 
+// Record a manual inventory quantity update from Module 2 onto the stack.
 void UndoManager::recordQtyUpdate(const string& productId,
                                   const string& rackId,
                                   int oldQty, int newQty) {
@@ -62,6 +67,7 @@ void UndoManager::recordQtyUpdate(const string& productId,
     stack.push(rec);
 }
 
+// Record a pathway block (OPEN -> BLOCKED) from Module 1 onto the stack.
 void UndoManager::recordBlockPath(const string& a, const string& b) {
     OpRecord* rec = new OpRecord;
     rec->type = OP_BLOCK_PATH;
@@ -74,6 +80,7 @@ void UndoManager::recordBlockPath(const string& a, const string& b) {
     stack.push(rec);
 }
 
+// Record a robot maintenance status change from Module 4 onto the stack.
 void UndoManager::recordRobotMaintenance(const string& robotId,
                                          RobotStatus oldStatus) {
     OpRecord* rec = new OpRecord;
@@ -86,6 +93,7 @@ void UndoManager::recordRobotMaintenance(const string& robotId,
     stack.push(rec);
 }
 
+// Peek at the top record and display the most recent reversible operation.
 void UndoManager::displayLast() const {
     OpRecord* rec = stack.peek();
     if (rec == nullptr) {
@@ -112,6 +120,7 @@ void UndoManager::displayLast() const {
     }
 }
 
+// Undo the top operation if consistency rules allow; otherwise reject and keep on stack.
 bool UndoManager::undoLast(ProductTree& tree, Graph& graph,
                            RobotList& robots) {
     OpRecord* rec = stack.peek();
@@ -120,6 +129,7 @@ bool UndoManager::undoLast(ProductTree& tree, Graph& graph,
         return false;
     }
 
+    // Case 1: Restore previous rack quantity (rejected if < reserved or rack missing).
     if (rec->type == OP_QTY_UPDATE) {
         string reason;
         if (!tree.setQuantityChecked(rec->productId, rec->rackId,
@@ -134,6 +144,7 @@ bool UndoManager::undoLast(ProductTree& tree, Graph& graph,
         return true;
     }
 
+    // Case 2: Reopen a blocked pathway back to OPEN.
     if (rec->type == OP_BLOCK_PATH) {
         PathStatus st;
         if (!graph.getPathwayStatus(rec->locA, rec->locB, st) ||
@@ -151,6 +162,7 @@ bool UndoManager::undoLast(ProductTree& tree, Graph& graph,
         return true;
     }
 
+    // Case 3: Restore robot status (rejected if robot is missing, active, or charging).
     if (rec->type == OP_ROBOT_MAINT) {
         Robot* robot = robots.findRobot(rec->robotId);
         if (robot == nullptr) {
@@ -185,6 +197,7 @@ bool UndoManager::undoLast(ProductTree& tree, Graph& graph,
     return false;
 }
 
+// Manually remove the top entry from the stack without undoing it.
 bool UndoManager::discardTop() {
     if (stack.isEmpty()) {
         cout << "Undo history is already empty.\n";
