@@ -2,7 +2,6 @@
 #ifndef ROBOT_H
 #define ROBOT_H
 #include "common.h"
-
 class Robot {
 protected:
     string id;
