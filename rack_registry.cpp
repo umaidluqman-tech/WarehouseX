@@ -1,12 +1,11 @@
 // rack_registry.cpp - Module 1 (Member 1)
-// Maps RackID -> LocationID. Loaded from racks.txt (RackID,LocationID).
+// Singly linked list mapping RackID (RK##) -> LocationID (L##).
+// Loaded from racks.txt (format: RackID,LocationID).
 #include "rack_registry.h"
 #include "utils.h"
 #include <iostream>
 #include <fstream>
-using std::cout;
-using std::ifstream;
-using std::getline;
+using namespace std;
 
 RackRegistry::RackRegistry() : head(nullptr) {}
 
@@ -14,7 +13,7 @@ RackRegistry::~RackRegistry() {
     clearAll();
 }
 
-// Delete every node of the list.
+// Walk the linked list and delete every RackLocNode to prevent memory leaks.
 void RackRegistry::clearAll() {
     while (head != nullptr) {
         RackLocNode* old = head;
@@ -23,21 +22,22 @@ void RackRegistry::clearAll() {
     }
 }
 
-// Read racks.txt. Several racks may share one RACK location.
+// Load rack-to-location mappings from racks.txt.
+// Validates ID format (RK + digits), uniqueness, and that the target location is type RACK.
 bool RackRegistry::loadRacks(const string& fileName, const Graph& g) {
     ifstream in(fileName.c_str());
     if (!in) {
         cout << "Error: cannot open " << fileName << ".\n";
         return false;
     }
-    RackLocNode* tail = nullptr;        // keep file order
+    RackLocNode* tail = nullptr;        // keep tail pointer to preserve file order
     for (RackLocNode* p = head; p != nullptr; p = p->next) tail = p;
 
     int lineNo = 0, loaded = 0, rejected = 0;
     string line;
     while (getline(in, line)) {
         lineNo++;
-        line = trim(line);
+        line = trim(line);              // strip whitespace and '\r'
         if (line.empty() || line[0] == '#') continue;
 
         string parts[MAX_PARTS];
@@ -49,7 +49,7 @@ bool RackRegistry::loadRacks(const string& fileName, const Graph& g) {
 
         if (n != 2) {
             reason = "expected 2 fields (RackID,LocationID) but found " +
-                     std::to_string(n);
+                     to_string(n);
         } else if (!isValidId(rackId, "RK")) {
             reason = "invalid rack ID '" + parts[0] + "' (must be RK + digits)";
         } else if (rackExists(rackId)) {
@@ -66,6 +66,7 @@ bool RackRegistry::loadRacks(const string& fileName, const Graph& g) {
             rejected++;
             continue;
         }
+        // Append valid mapping node to the end of the linked list
         RackLocNode* node = new RackLocNode;
         node->rackId = rackId;
         node->locationId = locId;
@@ -80,7 +81,7 @@ bool RackRegistry::loadRacks(const string& fileName, const Graph& g) {
     return true;
 }
 
-// Linear search by rack ID.
+// Linear search to check if a rack ID is registered (O(R)).
 bool RackRegistry::rackExists(const string& rackId) const {
     for (RackLocNode* p = head; p != nullptr; p = p->next) {
         if (p->rackId == rackId) return true;
@@ -88,7 +89,7 @@ bool RackRegistry::rackExists(const string& rackId) const {
     return false;
 }
 
-// Location of a rack. False if the rack is unknown.
+// Look up the warehouse location ID (L##) where a rack is installed (O(R)).
 bool RackRegistry::getLocationOfRack(const string& rackId,
                                      string& locationOut) const {
     for (RackLocNode* p = head; p != nullptr; p = p->next) {
