@@ -19,7 +19,7 @@
 #include <sstream>
 #include <iomanip>
 #include <cmath>
-using std::cout;
+using namespace std;
 
 // ---------------------------------------------------------------
 // Small private helpers (static = only visible inside this file)
