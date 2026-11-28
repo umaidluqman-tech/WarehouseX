@@ -24,15 +24,16 @@ private:
     // Writes the reason to 'reason'.
     bool validateTrip(const PickingPlan* p, const Trip* t,
         const Robot* r, string& reason);
-    // Apply ONE validated trip:
+    // Apply ONE validated trip. Returns false if a collection unexpectedly
+    // fails after preflight; the trip must not be finalized in that case.
     //  for each stop (skip collected ones): tree.collectStock,
     //  stop->collected=true; robot battery -= trip battery;
     //  robot location = packing station; for each stop add qty
     //  to OrderItem.delivered; trip->done=true.
-    void applyTrip(PickingPlan* p, Trip* t, Robot* r, Order* o);
+    bool applyTrip(PickingPlan* p, Trip* t, Robot* r, Order* o);
     // After a trip: Completed if all items delivered, else
     // Partially Fulfilled. After the FINAL trip: release the
-    // robot, clear assignedRobotId and remove the plan from the
+    // robot, clear assigneydRobotId and remove the plan from the
     // registry (it is deleted; the caller's pointer becomes
     // nullptr). A partial plan ends as Partially Fulfilled: the
     // order menu's "re-queue unfinished order" can continue it.
