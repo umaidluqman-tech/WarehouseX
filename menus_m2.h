@@ -8,11 +8,11 @@
 // call undo.recordQtyUpdate(product, rack, old, new). Deleting a
 // product is refused when os.productInUse(id) is true.
 void runInventoryMenu(ProductTree& t, RackRegistry& reg,
-                      UndoManager& undo, OrderSystem& os);
+    UndoManager& undo, OrderSystem& os);
 // All 12 Module 3 operations + "re-queue unfinished order".
 // "Add new order" asks for items in a loop and enqueues the
 // order when the user finishes with at least one item.
 void runOrderMenu(OrderSystem& os, ProductTree& t,
-                  RobotList& robots, PlanRegistry& plans);
+    RobotList& robots, PlanRegistry& plans);
 
 #endif

@@ -1,3 +1,4 @@
+#pragma once
 #ifndef RACK_LIST_H
 #define RACK_LIST_H
 #include "common.h"
@@ -5,18 +6,18 @@
 // One reservation made by one order on one rack.
 struct ReservationNode {
     string orderId;
-    int qty;
-    ReservationNode* next;
+    int qty = 0;
+    ReservationNode* next = nullptr;
 };
 
 // One rack holding a product (node in a product's list).
 // INVARIANT: sum of reservations' qty == reserved.
 struct RackEntry {
     string rackId;
-    int total;
-    int reserved;
-    ReservationNode* reservations;
-    RackEntry* next;
+    int total = 0;
+    int reserved = 0;
+    ReservationNode* reservations = nullptr;
+    RackEntry* next = nullptr;
     int available() const { return total - reserved; }
 };
 
@@ -41,8 +42,8 @@ void freeRackList(RackEntry* head);
 // Result of the allocation rule: list of (rack, quantity).
 struct AllocationNode {
     string rackId;
-    int qty;
-    AllocationNode* next;
+    int qty = 0;
+    AllocationNode* next = nullptr;
 };
 void freeAllocation(AllocationNode* head);
 

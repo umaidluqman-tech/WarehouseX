@@ -1,3 +1,4 @@
+#pragma once
 #ifndef PRODUCT_TREE_H
 #define PRODUCT_TREE_H
 #include "common.h"
@@ -9,12 +10,12 @@
 struct ProductNode {
     string id;
     string name;
-    double unitWeight;     // kg
-    int reorderLevel;
-    RackEntry* racks;      // linked list of racks holding it
-    ProductNode* left;
-    ProductNode* right;
-    int height;            // leaf = 1, null = 0
+    double unitWeight = 0.0;       // kg
+    int reorderLevel = 0;
+    RackEntry* racks = nullptr;    // linked list of racks holding it
+    ProductNode* left = nullptr;
+    ProductNode* right = nullptr;
+    int height = 1;                // leaf = 1, null = 0
 };
 
 class ProductTree {
@@ -33,14 +34,14 @@ private:
     ProductNode* rebalance(ProductNode* n);
     // Recursive insert; sets 'inserted' false on duplicate.
     ProductNode* insertNode(ProductNode* n, ProductNode* fresh,
-                            bool& inserted);
+        bool& inserted);
     // Recursive delete (3 cases: leaf, 1 child, 2 children ->
     // use the smallest node of the right subtree). Free the
     // removed node's rack list. Rebalance on the way back up.
     ProductNode* deleteNode(ProductNode* n, const string& id);
     ProductNode* minNode(ProductNode* n) const;
     ProductNode* searchNode(ProductNode* n,
-                            const string& id) const;
+        const string& id) const;
     // Post-order delete of the whole tree (destructor).
     void destroy(ProductNode* n);
     // Recursive helpers for reports
@@ -50,28 +51,28 @@ private:
     void printTreeRec(ProductNode* n, int depth) const;
     bool anyReservation(RackEntry* r) const; // reserved > 0 ?
     void releaseOrderRec(ProductNode* n, const string& orderId,
-                         int& releasedTotal);
+        int& releasedTotal);
     RackEntry* findRack(ProductNode* p,
-                        const string& rackId) const;
+        const string& rackId) const;
 
 public:
     ProductTree();
     ~ProductTree();
     NO_COPY(ProductTree)
 
-    // ---------- loading ----------
-    // products.txt (insertProduct per line) then inventory.txt
-    // (addRackEntry per line; reserved starts at 0).
-    // Print why for every rejected line.
-    bool loadProducts(const string& file);
+        // ---------- loading ----------
+        // products.txt (insertProduct per line) then inventory.txt
+        // (addRackEntry per line; reserved starts at 0).
+        // Print why for every rejected line.
+        bool loadProducts(const string& file);
     bool loadInventory(const string& file,
-                       const RackRegistry& racks);
+        const RackRegistry& racks);
 
     // ---------- Module 2 operations ----------
     // 1. Insert; reject duplicate id, id not "P"+digits,
     //    weight<=0, reorder<0.
     bool insertProduct(const string& id, const string& name,
-                       double weight, int reorder);
+        double weight, int reorder);
     // 2 + 11. Delete; reject if missing, or any rack has
     // reserved > 0 (print the reason). (The menu ALSO refuses
     // when OrderSystem::productInUse() is true.)
@@ -82,24 +83,24 @@ public:
     // registry; reject duplicate rack for this product;
     // quantity >= 0).
     bool addRackEntry(const string& productId,
-                      const string& rackId, int qty,
-                      const RackRegistry& racks);
+        const string& rackId, int qty,
+        const RackRegistry& racks);
     // 5. Manual admin update. New total must be >= 0 AND
     // >= reserved. Returns old qty through oldQtyOut (for
     // undo).
     bool updateQuantity(const string& productId,
-                        const string& rackId, int newTotal,
-                        int& oldQtyOut);
+        const string& rackId, int newTotal,
+        int& oldQtyOut);
     // Same checks but used by Module 8 undo. Returns false and
     // fills 'reason' (e.g. "rack entry no longer exists" or
     // "restored quantity 5 is below reserved 8") so the undo
     // menu can SHOW the reason. Changes nothing on failure.
     bool setQuantityChecked(const string& productId,
-                            const string& rackId, int newTotal,
-                            string& reason);
+        const string& rackId, int newTotal,
+        string& reason);
     // 6. Remove rack entry only if total==0 and reserved==0.
     bool removeRackEntry(const string& productId,
-                         const string& rackId);
+        const string& rackId);
     // 7. Print racks: total, reserved, available.
     void displayRacks(const string& productId) const;
     // 8 / 9. Stock over all racks. -1 if product missing.
@@ -138,27 +139,27 @@ public:
     // Callers pass qty = the REMAINING quantity of an item
     // (ordered - delivered), never the full ordered quantity.
     AllocationNode* allocateStock(const string& productId,
-                                  int qty,
-                                  const string& refLocation,
-                                  Graph& g,
-                                  const RackRegistry& reg,
-                                  int& shortfallOut);
+        int qty,
+        const string& refLocation,
+        Graph& g,
+        const RackRegistry& reg,
+        int& shortfallOut);
     // Reserve qty at a rack for an order (uses rackReserve).
     bool reserveStock(const string& productId,
-                      const string& rackId, int qty,
-                      const string& orderId);
+        const string& rackId, int qty,
+        const string& orderId);
     // Release every reservation of an order in the WHOLE tree
     // (used by cancel and rollback). Returns total released.
     int releaseOrderReservations(const string& orderId);
     // Module 6 collection (uses rackCollect).
     bool collectStock(const string& productId,
-                      const string& rackId, int qty,
-                      const string& orderId);
+        const string& rackId, int qty,
+        const string& orderId);
     // Reserved quantity of an order on one rack (for the
     // Module 6 pre-check "stock still there?"). 0 if none.
     int reservedFor(const string& productId,
-                    const string& rackId,
-                    const string& orderId) const;
+        const string& rackId,
+        const string& orderId) const;
 };
 
 #endif

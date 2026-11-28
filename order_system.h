@@ -14,19 +14,19 @@ public:
     OrderSystem();
     ~OrderSystem();            // delete every Order
     NO_COPY(OrderSystem)
-    // 1. orders.txt: format O101,CU12,P01:5;P03:4
-    //    Order id "O"+digits, customer "CU"+digits, every
-    //    product must exist, qty > 0. A bad line is skipped as a
-    //    whole (print why). An order with at least one valid
-    //    item is enqueued in FILE ORDER.
-    bool loadOrders(const string& file, const ProductTree& t);
+        // 1. orders.txt: format O101,CU12,P01:5;P03:4
+        //    Order id "O"+digits, customer "CU"+digits, every
+        //    product must exist, qty > 0. A bad line is skipped as a
+        //    whole (print why). An order with at least one valid
+        //    item is enqueued in FILE ORDER.
+        bool loadOrders(const string& file, const ProductTree& t);
     // 2. new order (unique id "O"+digits, customer "CU"+digits)
     //    -> status Pending, NOT queued yet (it has no items).
     bool addOrder(const string& orderId, const string& custId);
     // 3. add an item (call repeatedly for several products)
     bool addItemToOrder(const string& orderId,
-                        const string& productId, int qty,
-                        const ProductTree& t);
+        const string& productId, int qty,
+        const ProductTree& t);
     // 4. search
     Order* findOrder(const string& orderId) const;
     // 5. enqueue at the REAR: order must be Pending, not already
@@ -49,7 +49,7 @@ public:
     //   Partial/Completed/Cancelled -> reject
     //   then status = ORD_CANCELLED
     bool cancelOrder(const string& orderId, ProductTree& tree,
-                     RobotList& robots, PlanRegistry& plans);
+        RobotList& robots, PlanRegistry& plans);
     // 9. Remove cancelled orders still sitting in the queue.
     int purgeCancelledFromQueue();
     // 10. status update helper: refuses a change that
@@ -70,5 +70,6 @@ public:
     // ---- API for Member 3 ----
     OrderQueue& getQueue() { return queue; }
 };
+
 
 #endif

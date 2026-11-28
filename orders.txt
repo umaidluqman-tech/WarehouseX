@@ -1,0 +1,21 @@
+# orders.txt - format: OrderID,CustomerID,ProductID:qty;ProductID:qty
+# Orders are queued in FILE ORDER (first come, first served).
+# O101-O104: the known arrival sequence from the PDF example
+O101,CU11,P01:5
+O102,CU12,P03:4;P08:2
+O103,CU13,P02:10
+O104,CU14,P05:3
+# O105: PDF example, 5x2 kg + 4x1 kg + 3x3 kg = 23 kg
+O105,CU15,P01:5;P02:4;P03:3
+# O106: contains a product above 10 kg (P06 = 12 kg each)
+O106,CU16,P06:2;P09:1
+# O107: STOCK SHORTAGE (6 chairs ordered, only 3 exist in total)
+O107,CU17,P06:6
+# O108: 18 units of P01, no single rack can supply it (allocation example)
+O108,CU18,P01:18
+# O109: HEAVIER THAN ANY ROBOT (4 x 20 kg = 80 kg, the largest robot carries 60 kg)
+O109,CU19,P11:4
+# O110: mixed order, 2.4 + 3.0 + 5.0 = 10.4 kg
+O110,CU20,P04:2;P07:10;P10:1
+# O111: BAD LINE on purpose (unknown product P99) to show the loader message
+O111,CU21,P99:3

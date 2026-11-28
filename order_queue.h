@@ -16,7 +16,7 @@ public:
     OrderQueue();
     ~OrderQueue();                      // delete nodes only
     NO_COPY(OrderQueue)
-    void enqueue(Order* o);             // add at rear
+        void enqueue(Order* o);             // add at rear
     // put at FRONT (used by Cancel Assignment, Module 6)
     void enqueueFront(Order* o);
     Order* dequeue();                   // remove front, or null

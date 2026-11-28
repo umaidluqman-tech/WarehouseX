@@ -1,3 +1,4 @@
+#pragma once
 #ifndef ORDER_H
 #define ORDER_H
 #include "common.h"
@@ -32,11 +33,11 @@ public:
     Order(const string& id, const string& cust);
     ~Order();               // free the item list
     NO_COPY(Order)
-    // Add item: product must exist in tree, qty > 0.
-    // If the product is already in this order -> MERGE
-    // (qty += qty). Only allowed when status == ORD_PENDING.
-    bool addItem(const string& productId, int qty,
-                 const ProductTree& tree);
+        // Add item: product must exist in tree, qty > 0.
+        // If the product is already in this order -> MERGE
+        // (qty += qty). Only allowed when status == ORD_PENDING.
+        bool addItem(const string& productId, int qty,
+            const ProductTree& tree);
     OrderItem* findItem(const string& productId) const;
     // sum(qty * unitWeight) - needs the tree for weights.
     // A product missing from the tree counts as weight 0.
