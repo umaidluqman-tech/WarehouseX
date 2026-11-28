@@ -1,0 +1,18 @@
+# robots.txt - format: RobotID,TYPE,battery,capacityKg,LocationID
+# TYPE is PICKER, CARRIER or HEAVY. Capacity limits: Picker up to 15 kg,
+# Carrier 15 to 30 kg, Heavy-duty up to 60 kg.
+# RB01-RB03 are the example robots of the PDF
+RB01,PICKER,85,10,L01
+RB02,CARRIER,60,20,L04
+RB03,HEAVY,90,30,L07
+# a Carrier at about 40 % battery
+RB04,CARRIER,40,25,L05
+# a Picker below 20 % battery (shows [NEEDS CHARGING])
+RB05,PICKER,15,12,L03
+# the biggest robot: 60 kg (every order above 60 kg needs several trips)
+RB06,HEAVY,95,60,L08
+# BAD LINES on purpose, to show the loader messages:
+# capacity 45 kg is not allowed for a Carrier (limit 30 kg)
+RB07,CARRIER,70,45,L02
+# duplicate robot ID
+RB01,PICKER,50,10,L02
