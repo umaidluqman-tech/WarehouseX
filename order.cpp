@@ -5,7 +5,7 @@
 #include "utils.h"
 #include <iostream>
 #include <climits>
-using std::cout;
+using namespace std;
 
 // ===============================================================
 // Allowed status changes (the table in order.h)
