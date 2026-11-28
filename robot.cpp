@@ -8,7 +8,7 @@
 #include "utils.h"
 #include <iostream>
 #include <iomanip>
-using std::cout;
+using namespace std;
 
 // ===============================================================
 // Robot (base class)
