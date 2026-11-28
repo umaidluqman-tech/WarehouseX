@@ -7,10 +7,7 @@
 #include "utils.h"
 #include <iostream>
 #include <fstream>
-using std::cout;
-using std::ifstream;
-using std::getline;
-
+using namespace std;
 // ---------------------------------------------------------------
 // Small private helpers (static = only visible inside this file)
 // ---------------------------------------------------------------
