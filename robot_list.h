@@ -1,3 +1,4 @@
+#pragma once
 #ifndef ROBOT_LIST_H
 #define ROBOT_LIST_H
 #include "robot.h"
@@ -12,16 +13,16 @@ public:
     RobotList();
     ~RobotList();
     NO_COPY(RobotList)
-    // 1. robots.txt: create Picker/Carrier/HeavyDuty by the
-    //    type word; REJECT if isCapacityValid() is false, id
-    //    not "RB"+digits, id duplicate, location missing,
-    //    battery not 0..100. Print why for every rejected line.
-    bool loadRobots(const string& file, const Graph& g);
+        // 1. robots.txt: create Picker/Carrier/HeavyDuty by the
+        //    type word; REJECT if isCapacityValid() is false, id
+        //    not "RB"+digits, id duplicate, location missing,
+        //    battery not 0..100. Print why for every rejected line.
+        bool loadRobots(const string& file, const Graph& g);
     // 2. register new robot (unique id "RB"+digits, location
     //    exists, valid type/capacity)
     bool registerRobot(const string& id, RobotType type,
-                       double battery, double cap,
-                       const string& loc, const Graph& g);
+        double battery, double cap,
+        const string& loc, const Graph& g);
     // 3. find (keep the name findRobot - Member 1 uses it)
     Robot* findRobot(const string& id) const;
     // 4 / 5. display
@@ -46,7 +47,7 @@ public:
     //    on=true : Available -> Unavailable
     //    on=false: Unavailable -> Available (reject otherwise)
     bool setMaintenance(const string& id, bool on,
-                        RobotStatus& oldStatusOut);
+        RobotStatus& oldStatusOut);
     // for planning loops
     Robot* getHead() const { return head; }
 };
