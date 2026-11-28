@@ -2,16 +2,18 @@
 // comparison, enum conversions, safe console readers, and battery formula.
 #include "utils.h"
 #include <iostream>
-#include <cctype>
-using std::cin;
-using std::cout;
-using std::getline;
+using namespace std;
+
+// Helper to check if a character is an ASCII digit ('0'-'9').
+static bool isDigitChar(char c) {
+    return c >= '0' && c <= '9';
+}
 
 // ===============================================================
 // String helpers & parsing
 // ===============================================================
 
-// Remove leading and trailing whitespace characters.
+// Remove leading and trailing whitespace characters (' ', '\t', '\r', '\n').
 string trim(const string& s) {
     size_t first = s.find_first_not_of(" \t\r\n");
     if (first == string::npos) return "";
@@ -19,17 +21,18 @@ string trim(const string& s) {
     return s.substr(first, last - first + 1);
 }
 
-// Convert every lowercase letter to uppercase.
+// Convert every lowercase letter ('a'-'z') to uppercase ('A'-'Z') using ASCII shift.
 string toUpperCase(const string& s) {
     string res = s;
     for (size_t i = 0; i < res.size(); i++) {
-        res[i] = static_cast<char>(
-            std::toupper(static_cast<unsigned char>(res[i])));
+        if (res[i] >= 'a' && res[i] <= 'z') {
+            res[i] = res[i] - 'a' + 'A';
+        }
     }
     return res;
 }
 
-// Split 'line' by 'sep' into parts[] up to maxParts pieces, trimming each.
+// Split a CSV line by 'sep' into parts[] up to maxParts pieces, trimming each field.
 int splitLine(const string& line, char sep, string parts[], int maxParts) {
     if (maxParts <= 0) return 0;
     int count = 0;
@@ -51,23 +54,23 @@ int splitLine(const string& line, char sep, string parts[], int maxParts) {
     return count;
 }
 
-// Return true if every character in s is an ASCII digit and s is non-empty.
+// Return true if s is non-empty and every character is a digit ('0'-'9').
 bool isPositiveInteger(const string& s) {
     if (s.empty()) return false;
     for (size_t i = 0; i < s.size(); i++) {
-        if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+        if (!isDigitChar(s[i])) return false;
     }
     return true;
 }
 
-// Return true if id starts with exact 'prefix' followed by 1+ digits only.
+// Return true if id starts with exact 'prefix' (e.g., "L", "RK") followed by 1+ digits.
 bool isValidId(const string& id, const string& prefix) {
     if (prefix.empty() || id.size() <= prefix.size()) return false;
     if (id.compare(0, prefix.size(), prefix) != 0) return false;
     return isPositiveInteger(id.substr(prefix.size()));
 }
 
-// Parse an integer strictly without throwing or accepting trailing text.
+// Parse an integer strictly without throwing or accepting trailing text (e.g., "12abc" fails).
 bool parseInt(const string& s, int& out) {
     string t = trim(s);
     if (t.empty()) return false;
@@ -77,10 +80,10 @@ bool parseInt(const string& s, int& out) {
         idx = 1;
     }
     for (size_t i = idx; i < t.size(); i++) {
-        if (!std::isdigit(static_cast<unsigned char>(t[i]))) return false;
+        if (!isDigitChar(t[i])) return false;
     }
     try {
-        out = std::stoi(t);
+        out = stoi(t);
         return true;
     } catch (...) {
         return false;
@@ -99,8 +102,7 @@ bool parseDouble(const string& s, double& out) {
         idx = 1;
     }
     for (size_t i = idx; i < t.size(); i++) {
-        unsigned char c = static_cast<unsigned char>(t[i]);
-        if (std::isdigit(c)) {
+        if (isDigitChar(t[i])) {
             hasDigit = true;
         } else if (t[i] == '.' && !hasDot) {
             hasDot = true;
@@ -110,7 +112,7 @@ bool parseDouble(const string& s, double& out) {
     }
     if (!hasDigit) return false;
     try {
-        out = std::stod(t);
+        out = stod(t);
         return true;
     } catch (...) {
         return false;
@@ -118,19 +120,20 @@ bool parseDouble(const string& s, double& out) {
 }
 
 // ===============================================================
-// Deterministic ID comparison (L9 < L10, P200 < P1000)
+// Deterministic ID comparison (so L9 < L10 instead of alphabetical "L10" < "L9")
 // ===============================================================
 
 int compareIds(const string& a, const string& b) {
     size_t i = 0;
-    while (i < a.size() && !std::isdigit(static_cast<unsigned char>(a[i]))) {
+    while (i < a.size() && !isDigitChar(a[i])) {
         i++;
     }
     size_t j = 0;
-    while (j < b.size() && !std::isdigit(static_cast<unsigned char>(b[j]))) {
+    while (j < b.size() && !isDigitChar(b[j])) {
         j++;
     }
 
+    // Compare alphabetical prefix first (e.g., "L" vs "RK")
     string prefixA = a.substr(0, i);
     string prefixB = b.substr(0, j);
     if (prefixA != prefixB) {
@@ -149,6 +152,7 @@ int compareIds(const string& a, const string& b) {
     size_t nzB = numB.find_first_not_of('0');
     numB = (nzB == string::npos) ? "0" : numB.substr(nzB);
 
+    // Shorter digit count means smaller number (e.g., 9 has 1 digit < 10 with 2 digits)
     if (numA.size() != numB.size()) {
         return (numA.size() < numB.size()) ? -1 : 1;
     }
@@ -220,7 +224,7 @@ bool stringToRobotType(const string& s, RobotType& out) {
 }
 
 // ===============================================================
-// Safe console input (never uses cin >>, stops cleanly on EOF)
+// Safe console input (reads full lines via getline so bad input never crashes cin)
 // ===============================================================
 
 int readIntInRange(const string& prompt, int lo, int hi) {
@@ -303,7 +307,8 @@ bool readYesNo(const string& prompt) {
 }
 
 // ===============================================================
-// Battery consumption formula (Global Rules section 3)
+// Standard battery consumption formula:
+// consumption = distance * rate * (1 + 0.5 * carriedWeight / maxCapacity)
 // ===============================================================
 
 double legConsumption(int distance, double rate,
