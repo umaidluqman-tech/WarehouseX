@@ -5,13 +5,13 @@
 #include "menus_m1.h"
 #include "utils.h"
 #include <iostream>
-using std::cout;
+using namespace std;
 
 // ---------------------------------------------------------------
 // Small private helpers
 // ---------------------------------------------------------------
 
-// Asks for two location IDs. False if input ended.
+// Prompts for two IDs (e.g., start and end locations). Returns false if empty.
 static bool askTwoIds(const string& promptA, const string& promptB,
                       string& a, string& b) {
     a = readId(promptA);
@@ -20,7 +20,7 @@ static bool askTwoIds(const string& promptA, const string& promptB,
     return !b.empty();
 }
 
-// Asks for a robot ID and looks it up. nullptr if missing.
+// Prompts for a robot ID and looks it up in the robot linked list.
 static Robot* askRobot(RobotList& robots, const string& prompt) {
     string id = readId(prompt);
     if (id.empty()) return nullptr;
@@ -32,7 +32,7 @@ static Robot* askRobot(RobotList& robots, const string& prompt) {
 }
 
 // ===============================================================
-// Graph menu (Module 1)
+// Graph menu (Module 1: Warehouse Layout & Pathways)
 // ===============================================================
 void runGraphMenu(Graph& g, UndoManager& undo) {
     bool running = true;
@@ -55,6 +55,7 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             running = false;
 
         } else if (choice == 1) {
+            // Load additional locations and pathways from user-specified CSV files
             string locFile = readText("Locations file name: ");
             string pathFile = readText("Pathways file name: ");
             if (!locFile.empty() && !pathFile.empty()) {
@@ -63,9 +64,11 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 2) {
+            // Print all graph vertices and their adjacency lists
             g.displayAll();
 
         } else if (choice == 3) {
+            // Add a new vertex (L + digits) with one of the 3 allowed location types
             string id = readId("New location ID (e.g. L18): ");
             if (id.empty()) continue;
             string name = readText("Location name: ");
@@ -78,6 +81,7 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 4) {
+            // Add an undirected weighted edge between two existing locations
             string a, b;
             if (!askTwoIds("First location ID: ", "Second location ID: ",
                            a, b)) continue;
@@ -88,6 +92,7 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 5) {
+            // Permanently delete the edge from both adjacency lists (not undoable)
             string a, b;
             if (!askTwoIds("First location ID: ", "Second location ID: ",
                            a, b)) continue;
@@ -96,16 +101,18 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 6) {
+            // Mark pathway BLOCKED and push onto Module 8 UndoStack
             string a, b;
             if (!askTwoIds("First location ID: ", "Second location ID: ",
                            a, b)) continue;
             if (g.blockPathway(a, b)) {
-                undo.recordBlockPath(a, b);     // Module 8 history
+                undo.recordBlockPath(a, b);     // record in Module 8 undo stack
                 cout << "Pathway " << a << " - " << b << " is now "
                      << "BLOCKED.\n";
             }
 
         } else if (choice == 7) {
+            // Change a BLOCKED pathway back to OPEN
             string a, b;
             if (!askTwoIds("First location ID: ", "Second location ID: ",
                            a, b)) continue;
@@ -114,14 +121,15 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 8) {
+            // Look up a single location and display its connected edges
             string id = readId("Location ID: ");
             if (!id.empty()) g.searchLocation(id);
 
         } else if (choice == 9) {
+            // Run BFS reachability check ignoring BLOCKED pathways
             string a, b;
             if (!askTwoIds("From location ID: ", "To location ID: ",
                            a, b)) continue;
-            // check both IDs here so the message names the missing one
             if (!g.locationExists(a)) {
                 cout << "Start location " << a << " does not exist.\n";
             } else if (!g.locationExists(b)) {
@@ -134,10 +142,10 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
             }
 
         } else if (choice == 10) {
+            // Run Dijkstra's shortest path algorithm and free the returned Route
             string a, b;
             if (!askTwoIds("Start location ID: ", "End location ID: ",
                            a, b)) continue;
-            // validate BOTH ids before searching
             if (!g.locationExists(a)) {
                 cout << "Start location " << a << " does not exist.\n";
             } else if (!g.locationExists(b)) {
@@ -149,7 +157,7 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
                          << b << ".\n";
                 } else {
                     g.displayRoute(route);
-                    delete route;               // caller owns the Route
+                    delete route;               // caller owns and deletes Route*
                 }
             }
         }
@@ -157,7 +165,7 @@ void runGraphMenu(Graph& g, UndoManager& undo) {
 }
 
 // ===============================================================
-// Charging menu (Module 7)
+// Charging menu (Module 7: Battery & Charging Stations)
 // ===============================================================
 void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
     bool running = true;
@@ -186,6 +194,7 @@ void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
             cm.listRobotsNeedingCharge(robots);
 
         } else if (choice == 3) {
+            // Find nearest reachable station (prioritizing stations with free slots)
             Robot* robot = askRobot(robots, "Robot ID: ");
             if (robot == nullptr) continue;
             ChargingStation* st = nullptr;
@@ -214,6 +223,7 @@ void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
             }
 
         } else if (choice == 5) {
+            // Enqueue robot at a station whose slots are currently full
             string stationId = readId("Station ID: ");
             if (stationId.empty()) continue;
             Robot* robot = askRobot(robots, "Robot ID: ");
@@ -224,15 +234,18 @@ void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
             }
 
         } else if (choice == 6) {
+            // Automatically assign free slot or enqueue at nearest reachable station
             Robot* robot = askRobot(robots, "Robot ID: ");
             if (robot == nullptr) continue;
-            cm.requestCharging(g, robot);       // prints its own messages
+            cm.requestCharging(g, robot);
 
         } else if (choice == 7) {
+            // Set battery to 100%, free slot, and start next queued robot (FIFO)
             string id = readId("Robot ID: ");
             if (!id.empty()) cm.completeCharging(id, robots);
 
         } else if (choice == 8) {
+            // Manually set a robot's battery level (blocked while actively charging)
             Robot* robot = askRobot(robots, "Robot ID: ");
             if (robot == nullptr) continue;
             if (robot->getStatus() == RS_CHARGING) {
@@ -249,10 +262,12 @@ void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
             }
 
         } else if (choice == 9) {
+            // Remove a waiting robot from its queue and set status to Available
             string id = readId("Robot ID: ");
             if (!id.empty()) cm.removeFromQueue(id, robots);
 
         } else if (choice == 10) {
+            // Safe helper to return a robot to Available status
             string id = readId("Robot ID: ");
             if (!id.empty()) cm.returnToAvailable(id, robots);
         }
@@ -260,7 +275,7 @@ void runChargingMenu(Graph& g, ChargerManager& cm, RobotList& robots) {
 }
 
 // ===============================================================
-// Undo menu (Module 8)
+// Undo menu (Module 8: Operation History Stack)
 // ===============================================================
 void runUndoMenu(UndoManager& um, ProductTree& t, Graph& g,
                  RobotList& r) {
@@ -278,7 +293,7 @@ void runUndoMenu(UndoManager& um, ProductTree& t, Graph& g,
         } else if (choice == 1) {
             um.displayLast();
         } else if (choice == 2) {
-            um.undoLast(t, g, r);               // prints result or reason
+            um.undoLast(t, g, r);               // validates before restoring state
         } else if (choice == 3) {
             um.displayLast();
             if (readYesNo("Discard this entry permanently?")) {
