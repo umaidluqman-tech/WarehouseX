@@ -15,9 +15,9 @@ public:
     PlanRegistry();
     ~PlanRegistry();                 // delete every plan + node
     NO_COPY(PlanRegistry)
-    // Take ownership of p (reject nullptr or a second plan for
-    // the same order id).
-    bool add(PickingPlan* p);
+        // Take ownership of p (reject nullptr or a second plan for
+        // the same order id).
+        bool add(PickingPlan* p);
     PickingPlan* findByOrder(const string& orderId) const;
     // Unlink AND delete the plan of this order. false if none.
     // Used by: finished execution, Cancel Assignment and
