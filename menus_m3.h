@@ -11,8 +11,7 @@
 //    cm.removeFromQueue (status becomes Available), then
 //  - call setMaintenance and, on success, call
 //    undo.recordRobotMaintenance(id, oldStatus).
-void runRobotMenu(RobotList& r, Graph& g, UndoManager& undo,
-    ChargerManager& cm);
+void runRobotMenu(RobotList& r, Graph& g, UndoManager& undo, ChargerManager& cm);
 // Planning + execution menu:
 //  1 find next order -> show plan -> confirm? -> (reserve+assign)
 //    -> run execute menu or "assign but not execute now"
