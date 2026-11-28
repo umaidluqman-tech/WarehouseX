@@ -7,7 +7,7 @@
 //                    assignment is cancelled and when an order is cancelled
 #include "plan_registry.h"
 #include <iostream>
-using std::cout;
+using namespace std;
 
 PlanRegistry::PlanRegistry() : head(nullptr), count(0) {}
 
