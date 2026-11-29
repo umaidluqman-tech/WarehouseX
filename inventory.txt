@@ -1,6 +1,3 @@
-# inventory.txt - format: ProductID,RackID,totalQuantity
-# (reserved quantity always starts at 0 when the file is loaded)
-# P01 is stored in THREE racks with totals 10, 8 and 12 (PDF allocation example)
 P01,RK01,10
 P01,RK04,8
 P01,RK07,12
@@ -11,14 +8,12 @@ P03,RK06,8
 P04,RK02,10
 P05,RK08,6
 P05,RK03,4
-# P06 total 3 is below its reorder level 5 and too small for order O107
 P06,RK06,3
 P07,RK05,40
 P07,RK07,25
 P08,RK01,60
 P08,RK04,40
 P09,RK04,14
-# P10 total 9 is below its reorder level 10
 P10,RK08,6
 P10,RK05,3
 P11,RK06,6
