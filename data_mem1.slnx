@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="data_mem1.vcxproj" Id="2c04cd46-beae-473d-b5c6-2681b81125cb" />
+</Solution>
